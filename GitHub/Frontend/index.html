@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StrawGravMT - Joint Inversion</title>
+    <link rel="icon" href="assets/logo.png" type="image/png">
+    <link rel="stylesheet" href="style.css?v=4">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Load local GSAP to avoid tracking prevention issues -->
+    <script src="assets/gsap.min.js?v=2"></script>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="logo-container">
+            <img src="assets/logo.png" alt="StrawGravMT Logo" class="splash-logo">
+            <h1 class="splash-text">StrawGrav<span class="gold-text">MT</span></h1>
+            <p class="splash-subtext">Advanced Joint Inversion Platform</p>
+        </div>
+    </div>
+
+    <!-- Main Desktop App -->
+    <div id="main-app" class="hidden">
+        <!-- Interactive Background -->
+        <div class="bg-orb orb-1"></div>
+        <div class="bg-orb orb-2"></div>
+        
+        <!-- WinGLink-style Menu Bar -->
+        <nav class="menu-bar">
+            <div class="menu-brand">
+                <img src="assets/logo.png" alt="Logo" class="menu-logo">
+                <span>StrawGravMT</span>
+            </div>
+            <div class="menu-item" tabindex="0">File
+                <div class="dropdown">
+                    <div class="dropdown-item winglink-action" id="menu-open-model">Open model</div>
+                    <div class="dropdown-item winglink-action" id="menu-save-model">Save model</div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" id="menu-exit">Exit</div>
+                </div>
+            </div>
+            <div class="menu-item" tabindex="0">Edit
+                <div class="dropdown">
+                    <div class="dropdown-item" id="menu-edit-mesh">Edit Mesh</div>
+                </div>
+            </div>
+            <div class="menu-item" tabindex="0">View
+                <div class="dropdown">
+                    <div class="dropdown-item winglink-action" id="menu-set-view-area">Set view area</div>
+                    <div class="dropdown-item winglink-action" id="menu-color-scale">Color scale</div>
+                    <div class="dropdown-item winglink-action" id="menu-mesh-line">Mesh line</div>
+                    <div class="dropdown-item" id="menu-copy-bitmap">Copy to Bitmap</div>
+                </div>
+            </div>
+            <div class="menu-item" tabindex="0">Inversion
+                <div class="dropdown">
+                    <div class="dropdown-item" id="menu-settings">Setting</div>
+                </div>
+            </div>
+            <div class="menu-item" tabindex="0">Ranges
+                <div class="dropdown">
+                    <div class="dropdown-item winglink-action" id="menu-range-editor">Range editor</div>
+                </div>
+            </div>
+            <div class="menu-item" tabindex="0">Help
+                <div class="dropdown">
+                    <div class="dropdown-item" id="menu-help">About StrawGravMT</div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="app-workspace">
+            
+            <!-- Left Panel: Configuration & Terminal -->
+            <div class="side-panel">
+                <section class="glass-panel config-panel">
+                    <h3>Data Input</h3>
+                    <div style="margin-bottom: 15px; margin-top: 15px;">
+                        <label style="font-size: 0.85rem; color: #a98d6c; display: block; margin-bottom: 5px;">1. Gravity Data (CBA)</label>
+                        <button class="btn-gold" id="btn-choose-grav" style="width: 100%; margin-bottom: 5px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 5px; vertical-align: middle;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                            Choose Gravity File
+                        </button>
+                        <div class="path-display" id="path-grav" style="font-size: 0.75rem; word-break: break-all; margin-top: 5px;">None</div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="font-size: 0.85rem; color: #a98d6c; display: block; margin-bottom: 5px;">2. Magnetotelluric Data</label>
+                        <button class="btn-gold" id="btn-choose-edi" style="width: 100%; margin-bottom: 5px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 5px; vertical-align: middle;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                            Choose EDI Folder
+                        </button>
+                        <div class="path-display" id="path-edi" style="font-size: 0.75rem; word-break: break-all; margin-top: 5px;">None</div>
+                    </div>
+                    <div style="margin-bottom: 25px;">
+                        <label style="font-size: 0.85rem; color: #a98d6c; display: block; margin-bottom: 5px;">3. MT Coordinates</label>
+                        <button class="btn-gold" id="btn-choose-coord" style="width: 100%; margin-bottom: 5px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 5px; vertical-align: middle;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                            Choose Coord File
+                        </button>
+                        <div class="path-display" id="path-coord" style="font-size: 0.75rem; word-break: break-all; margin-top: 5px;">None</div>
+                    </div>
+                    <button class="btn-primary" id="btn-run-inversion" disabled style="width: 100%; padding: 12px; font-weight: bold;">RUN INVERSION</button>
+                </section>
+
+                <section class="glass-panel terminal-panel">
+                    <div class="log-header">
+                        <h3>Terminal Output</h3>
+                        <div class="status-indicator">
+                            <span class="dot" id="status-dot"></span>
+                            <span id="status-text">Idle</span>
+                        </div>
+                    </div>
+                    <div class="terminal" id="terminal-output">
+                        <div class="log-line">Waiting for configuration...</div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Panel: Large Results Display -->
+            <div class="main-panel">
+                <section class="glass-panel results-panel">
+                    <div class="results-header">
+                        <h3>Inversion Results</h3>
+                        <div class="results-tabs">
+                            <button class="tab-btn active" data-target="single_grav">Single Gravity</button>
+                            <button class="tab-btn" data-target="single_mt">Single MT</button>
+                            <button class="tab-btn" data-target="joint_grav">Joint Gravity</button>
+                            <button class="tab-btn" data-target="joint_mt">Joint MT</button>
+                            <button class="tab-btn" data-target="xg_map">XG Map</button>
+                            <button class="tab-btn" data-target="cm_scatter">Scatter Plot</button>
+                        </div>
+                    </div>
+                    <div class="results-display">
+                        <div class="image-wrapper">
+                            <img id="result-image" src="" alt="Waiting for results..." class="hidden">
+                            <div id="no-result-text">No result available yet.</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Mesh Editor Modal -->
+    <div id="mesh-editor-modal" class="modal hidden">
+        <div class="modal-content glass-panel" style="width: 1000px; max-width: 95%;">
+            <div class="modal-header">
+                <h2>Interactive Mesh Editor</h2>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-gold" id="btn-reset-mesh" style="padding: 5px 10px; font-size: 0.8rem;">Reload</button>
+                    <button class="btn-gold" id="btn-export-bitmap" style="padding: 5px 10px; font-size: 0.8rem;">Copy to Bitmap</button>
+                    <button class="close-modal" id="close-mesh-editor">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body" style="display: flex; gap: 20px; overflow: hidden; height: 60vh;">
+                <!-- Sidebar Tools -->
+                <div style="width: 200px; flex-shrink: 0; display: flex; flex-direction: column; gap: 15px;">
+                    <div class="settings-group">
+                        <h4>Property</h4>
+                        <div class="setting-row">
+                            <select id="mesh-property-select" style="width: 100%; background: rgba(0,0,0,0.5); color: var(--gold-bright); border: 1px solid var(--gold-primary); padding: 5px;">
+                                <option value="res">Resistivity</option>
+                                <option value="den">Density</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="settings-group">
+                        <h4>Color Range</h4>
+                        <div class="setting-row">
+                            <label>Min:</label>
+                            <input type="number" id="mesh-vmin" value="1" step="any" style="width: 80px;">
+                        </div>
+                        <div class="setting-row">
+                            <label>Max:</label>
+                            <input type="number" id="mesh-vmax" value="10000" step="any" style="width: 80px;">
+                        </div>
+                        <div class="setting-row" style="margin-top:5px;">
+                            <label>Log Scale:</label>
+                            <input type="checkbox" id="mesh-log-scale" checked>
+                        </div>
+                        <button class="btn-gold" id="btn-apply-range" style="width: 100%; margin-top: 10px;">Apply Range</button>
+                    </div>
+                    <div class="settings-group">
+                        <h4>Paint Value</h4>
+                        <div class="setting-row">
+                            <input type="number" id="mesh-paint-value" value="100" step="any" style="width: 100%;">
+                        </div>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;">Click & Drag on canvas to paint this value.</p>
+                    </div>
+                </div>
+                <!-- Canvas Area -->
+                <div style="flex: 1; background: #0A0604; border: 1px solid #332115; overflow: auto; position: relative;" id="canvas-container">
+                    <canvas id="mesh-canvas" style="cursor: crosshair;"></canvas>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-gold" id="save-mesh">Save Mesh to Backend</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2>Inversion Settings</h2>
+                <button class="close-modal" id="close-settings">&times;</button>
+            </div>
+            <div class="modal-body" id="settings-form">
+                <!-- Dynamically populated from /api/config -->
+                <p>Loading configuration...</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-gold" id="save-settings">Save Config</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="help-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2>About StrawGravMT</h2>
+                <button class="close-modal" id="close-help">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>StrawGravMT</strong> is an advanced joint inversion platform for MT and Gravity data, inspired by professional geophysical software.</p>
+                <br>
+                <p><strong>Requirements for Processing:</strong></p>
+                <ul>
+                    <li><strong>Gravity Data:</strong> A file named <code>CBA.dat</code> or <code>CBA.csv</code> containing the gravity observations.</li>
+                    <li><strong>MT Data:</strong> One or more <code>.edi</code> files containing the Magnetotelluric station data.</li>
+                    <li><strong>MT Coordinates:</strong> A file named <code>Koordinat MT.txt</code> for station positions.</li>
+                </ul>
+                <br>
+                <p><strong>Steps:</strong></p>
+                <p>1. Select the required Gravity data file (CBA).</p>
+                <p>2. Select the folder containing your EDI files.</p>
+                <p>3. Select the coordinate file for MT stations.</p>
+                <p>4. Configure settings via Inversion -> Setting.</p>
+                <p>5. Click RUN INVERSION.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="color-scale-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2>Color Scale Settings</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-group">
+                    <h4>Gravity (Density g/cc)</h4>
+                    <div class="setting-row"><label>Min (den_vmin)</label><input type="number" id="cs-den-vmin" step="0.01"></div>
+                    <div class="setting-row"><label>Max (den_vmax)</label><input type="number" id="cs-den-vmax" step="0.01"></div>
+                </div>
+                <div class="settings-group">
+                    <h4>MT (Log10 Resistivity)</h4>
+                    <div class="setting-row"><label>Min (logr_vmin)</label><input type="number" id="cs-logr-vmin" step="0.1"></div>
+                    <div class="setting-row"><label>Max (logr_vmax)</label><input type="number" id="cs-logr-vmax" step="0.1"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-gold" id="save-color-scale">Apply & Replot</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-area-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2>View Area (Plot Limits)</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-group">
+                    <h4>Spatial Limits (meters)</h4>
+                    <p style="font-size: 0.8rem; color: #aaa; margin-bottom: 10px;">Set to -1e9 or 1e9 to ignore limits.</p>
+                    <div class="setting-row"><label>X Min</label><input type="number" id="va-x-min" step="any"></div>
+                    <div class="setting-row"><label>X Max</label><input type="number" id="va-x-max" step="any"></div>
+                    <div class="setting-row"><label>Z Min (Top)</label><input type="number" id="va-z-min" step="any"></div>
+                    <div class="setting-row"><label>Z Max (Bottom)</label><input type="number" id="va-z-max" step="any"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-gold" id="save-view-area">Apply & Replot</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="range-editor-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2>Range Editor</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-group">
+                    <h4>Data Inclusion Range (X-axis, meters)</h4>
+                    <p style="font-size: 0.8rem; color: #aaa; margin-bottom: 10px;">Only data within this range will be used for inversion.</p>
+                    <div class="setting-row"><label>Filter X Min</label><input type="number" id="re-x-min" step="any"></div>
+                    <div class="setting-row"><label>Filter X Max</label><input type="number" id="re-x-max" step="any"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-gold" id="save-range-editor">Apply Filter</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js?v=4"></script>
+</body>
+</html>
